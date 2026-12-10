@@ -114,16 +114,16 @@ async function handleBff(request: NextRequest, context: RouteContext) {
     let cookieSpecs: CookieSpec[] | undefined;
 
     if (backendRes.status === 401 && refreshToken) {
-      const refreshed = await refreshWithSingleFlight(refreshToken);
-      if (refreshed) {
-        cookieSpecs = buildSessionCookieSpecs(refreshed);
+      const refreshRes = await refreshWithSingleFlight(refreshToken);
+      if (refreshRes.ok) {
+        cookieSpecs = buildSessionCookieSpecs(refreshRes.data);
         backendRes = await forwardToBackend(
           request,
           targetUrl,
-          refreshed.token,
+          refreshRes.data.token,
           bodyBuffer
         );
-      } else {
+      } else if (refreshRes.invalidToken) {
         cookieSpecs = clearSessionCookieSpecs();
       }
     }

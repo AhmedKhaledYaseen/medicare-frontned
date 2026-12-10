@@ -1,7 +1,11 @@
 import type { AuthResponseDto } from "@/lib/api/types";
 import { backendFetch } from "./backend";
 
-const inflight = new Map<string, Promise<AuthResponseDto | null>>();
+export type RefreshResult =
+  | { ok: true; data: AuthResponseDto }
+  | { ok: false; invalidToken: boolean };
+
+const inflight = new Map<string, Promise<RefreshResult>>();
 
 /**
  * Coordinates /api/auth/refresh-token across concurrent server requests
@@ -9,13 +13,15 @@ const inflight = new Map<string, Promise<AuthResponseDto | null>>();
  */
 export async function refreshWithSingleFlight(
   refreshToken: string
-): Promise<AuthResponseDto | null> {
-  if (!refreshToken) return null;
+): Promise<RefreshResult> {
+  if (!refreshToken) {
+    return { ok: false, invalidToken: true };
+  }
 
   const existing = inflight.get(refreshToken);
   if (existing) return existing;
 
-  const task = (async (): Promise<AuthResponseDto | null> => {
+  const task = (async (): Promise<RefreshResult> => {
     try {
       const res = await backendFetch<AuthResponseDto>(
         "/api/auth/refresh-token",
@@ -25,13 +31,16 @@ export async function refreshWithSingleFlight(
         }
       );
 
-      if (!res.ok || !res.body?.isSuccess || !res.body.data) {
-        return null;
+      if (res.ok && res.body?.isSuccess && res.body.data) {
+        return { ok: true, data: res.body.data };
       }
 
-      return res.body.data;
+      return {
+        ok: false,
+        invalidToken: res.status === 401 || res.status === 403,
+      };
     } catch {
-      return null;
+      return { ok: false, invalidToken: false };
     } finally {
       inflight.delete(refreshToken);
     }

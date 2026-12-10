@@ -47,6 +47,7 @@ export function DoctorSearchResults({
   return (
     <div className="space-y-6">
       <DoctorFilters
+        key={buildDoctorQueryString(initialFilters)}
         initialFilters={initialFilters}
         specializations={specializations}
         onApply={navigateWithFilters}

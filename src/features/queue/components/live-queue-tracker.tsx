@@ -1,6 +1,8 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Activity, CheckCircle2, Clock, Users } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { ErrorState, LoadingState } from "@/components/feedback/page-states";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,10 +17,22 @@ export function LiveQueueTracker({
   appointmentId: number;
   enabled: boolean;
 }) {
+  const queryClient = useQueryClient();
+  const syncedCompletedRef = useRef(false);
   const { data, isLoading, isError, error, refetch } = useLiveQueueTracker(
     appointmentId,
     enabled
   );
+
+  useEffect(() => {
+    if (data?.myQueueStatus === "Completed" && !syncedCompletedRef.current) {
+      syncedCompletedRef.current = true;
+      queryClient.invalidateQueries({
+        queryKey: ["appointments", "detail", appointmentId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+    }
+  }, [appointmentId, data?.myQueueStatus, queryClient]);
 
   if (!enabled) return null;
   if (isLoading) return <LoadingState rows={1} label="Loading live queue" />;

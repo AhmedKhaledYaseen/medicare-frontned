@@ -9,7 +9,10 @@ function renderWithQuery(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return {
+    client,
+    ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>),
+  };
 }
 
 function mockTrackerResponse(data: LiveQueueTrackerDto) {
@@ -64,7 +67,7 @@ describe("LiveQueueTracker", () => {
     expect(await screen.findByText(/it is your turn/i)).toBeInTheDocument();
   });
 
-  test("renders Completed state without active wait countdown", async () => {
+  test("renders Completed state without active wait countdown and invalidates appointment detail", async () => {
     mockTrackerResponse({
       appointmentId: 50,
       myQueueNumber: 4,
@@ -75,9 +78,15 @@ describe("LiveQueueTracker", () => {
       doctorName: "Dr. Karim Mansour",
     });
 
-    renderWithQuery(<LiveQueueTracker appointmentId={50} enabled />);
+    const { client } = renderWithQuery(
+      <LiveQueueTracker appointmentId={50} enabled />
+    );
+    const spy = vi.spyOn(client, "invalidateQueries");
 
     expect(await screen.findByText(/consultation completed/i)).toBeInTheDocument();
     expect(screen.queryByText(/ahead/i)).not.toBeInTheDocument();
+    expect(spy).toHaveBeenCalledWith({
+      queryKey: ["appointments", "detail", 50],
+    });
   });
 });

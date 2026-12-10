@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -41,7 +41,7 @@ describe("MedicationsEditor", () => {
     expect(screen.getAllByLabelText(/medication name/i)).toHaveLength(1);
 
     const diagInput = screen.getByLabelText(/diagnosis/i);
-    await user.type(diagInput, "a".repeat(501));
+    fireEvent.change(diagInput, { target: { value: "a".repeat(501) } });
     await user.click(
       screen.getByRole("button", { name: /complete consultation/i })
     );

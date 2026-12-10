@@ -31,13 +31,20 @@ export function DoctorCard({
   doctor: DoctorListItemDto;
   canFavorite?: boolean;
 }) {
-  const [favorited, setFavorited] = useState(doctor.isFavorited);
+  const [override, setOverride] = useState<{
+    propValue: boolean;
+    nextValue: boolean;
+  } | null>(null);
+  const favorited =
+    override && override.propValue === doctor.isFavorited
+      ? override.nextValue
+      : doctor.isFavorited;
   const toggleFav = useToggleFavoriteMutation();
 
   function handleToggleFavorite() {
     toggleFav.mutate(doctor.id, {
       onSuccess: (nextState) => {
-        setFavorited(nextState);
+        setOverride({ propValue: doctor.isFavorited, nextValue: nextState });
         toast.success(
           nextState ? "Added to favorites" : "Removed from favorites"
         );
@@ -69,7 +76,12 @@ export function DoctorCard({
               </Avatar>
               <div className="min-w-0">
                 <h3 className="truncate font-semibold text-slate-900">
-                  {doctor.fullName}
+                  <Link
+                    href={`/doctors/${doctor.id}`}
+                    className="hover:text-teal-700 hover:underline"
+                  >
+                    {doctor.fullName}
+                  </Link>
                 </h3>
                 <p className="text-sm text-teal-700">{doctor.specialization}</p>
               </div>

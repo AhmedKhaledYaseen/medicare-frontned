@@ -11,7 +11,7 @@ test.describe("Medicare Patient + Doctor E2E Demo Loop", () => {
 
     // 2. Find main demo doctor and book an available daytime slot
     await page.goto("/doctors");
-    await page.getByText("Dr. Karim Mansour").first().click();
+    await page.getByRole("link", { name: "Dr. Karim Mansour" }).first().click();
     await expect(page).toHaveURL(/\/doctors\/\d+/);
 
     const openSlot = page

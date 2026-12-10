@@ -18,6 +18,15 @@ import {
   type PatientProfileFormValues,
 } from "../schemas";
 
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="text-xs text-red-600">
+      {message}
+    </p>
+  );
+}
+
 export function PatientProfileForm() {
   const { data, isLoading, isError, error, refetch } = usePatientProfile();
   const updateMutation = useUpdatePatientProfileMutation();
@@ -71,7 +80,7 @@ export function PatientProfileForm() {
       {
         fullName: values.fullName,
         phoneNumber: values.phoneNumber,
-        email: values.email || undefined,
+        email: values.email ?? "",
         gender:
           values.gender === "Male" || values.gender === "Female"
             ? values.gender
@@ -81,10 +90,10 @@ export function PatientProfileForm() {
             ? values.age
             : undefined,
         dateOfBirth: values.dateOfBirth || undefined,
-        address: values.address?.trim() || undefined,
-        bloodType: values.bloodType?.trim() || undefined,
-        allergies: values.allergies?.trim() || undefined,
-        chronicDiseases: values.chronicDiseases?.trim() || undefined,
+        address: values.address?.trim() ?? "",
+        bloodType: values.bloodType?.trim() ?? "",
+        allergies: values.allergies?.trim() ?? "",
+        chronicDiseases: values.chronicDiseases?.trim() ?? "",
         profileImageUrl: values.profileImageUrl?.trim() || undefined,
       },
       {
@@ -98,6 +107,7 @@ export function PatientProfileForm() {
   }
 
   const imageUrl = form.watch("profileImageUrl");
+  const { errors } = form.formState;
 
   return (
     <Card className="border-slate-200 bg-white">
@@ -111,26 +121,41 @@ export function PatientProfileForm() {
           onUploaded={(url) => form.setValue("profileImageUrl", url)}
         />
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-4"
+        >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="pt-name">Full name</Label>
-              <Input id="pt-name" {...form.register("fullName")} />
-              {form.formState.errors.fullName ? (
-                <p className="text-xs text-red-600">
-                  {form.formState.errors.fullName.message}
-                </p>
-              ) : null}
+              <Input
+                id="pt-name"
+                aria-invalid={Boolean(errors.fullName)}
+                {...form.register("fullName")}
+              />
+              <FieldError message={errors.fullName?.message} />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="pt-phone">Phone number</Label>
-              <Input id="pt-phone" {...form.register("phoneNumber")} />
+              <Input
+                id="pt-phone"
+                aria-invalid={Boolean(errors.phoneNumber)}
+                {...form.register("phoneNumber")}
+              />
+              <FieldError message={errors.phoneNumber?.message} />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="pt-email">Email</Label>
-              <Input id="pt-email" type="email" {...form.register("email")} />
+              <Input
+                id="pt-email"
+                type="email"
+                aria-invalid={Boolean(errors.email)}
+                {...form.register("email")}
+              />
+              <FieldError message={errors.email?.message} />
             </div>
 
             <div className="space-y-1.5">
@@ -153,8 +178,10 @@ export function PatientProfileForm() {
                 type="number"
                 min={1}
                 max={120}
+                aria-invalid={Boolean(errors.age)}
                 {...form.register("age", { valueAsNumber: true })}
               />
+              <FieldError message={errors.age?.message} />
             </div>
 
             <div className="space-y-1.5">
@@ -164,12 +191,23 @@ export function PatientProfileForm() {
 
             <div className="space-y-1.5">
               <Label htmlFor="pt-blood">Blood type</Label>
-              <Input id="pt-blood" placeholder="O+" {...form.register("bloodType")} />
+              <Input
+                id="pt-blood"
+                placeholder="O+"
+                aria-invalid={Boolean(errors.bloodType)}
+                {...form.register("bloodType")}
+              />
+              <FieldError message={errors.bloodType?.message} />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="pt-address">Address</Label>
-              <Input id="pt-address" {...form.register("address")} />
+              <Input
+                id="pt-address"
+                aria-invalid={Boolean(errors.address)}
+                {...form.register("address")}
+              />
+              <FieldError message={errors.address?.message} />
             </div>
           </div>
 
@@ -179,8 +217,10 @@ export function PatientProfileForm() {
               id="pt-allergies"
               rows={2}
               placeholder="e.g. Penicillin, Peanuts"
+              aria-invalid={Boolean(errors.allergies)}
               {...form.register("allergies")}
             />
+            <FieldError message={errors.allergies?.message} />
           </div>
 
           <div className="space-y-1.5">
@@ -189,8 +229,10 @@ export function PatientProfileForm() {
               id="pt-chronic"
               rows={2}
               placeholder="e.g. Mild Asthma"
+              aria-invalid={Boolean(errors.chronicDiseases)}
               {...form.register("chronicDiseases")}
             />
+            <FieldError message={errors.chronicDiseases?.message} />
           </div>
 
           <Button

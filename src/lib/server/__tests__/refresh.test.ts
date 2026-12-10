@@ -66,9 +66,9 @@ describe("server auth single-flight refresh & jwt expiry", () => {
     );
 
     const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
-    expect(r1).toEqual(sampleAuth);
-    expect(r2).toEqual(sampleAuth);
-    expect(r3).toEqual(sampleAuth);
+    expect(r1).toEqual({ ok: true, data: sampleAuth });
+    expect(r2).toEqual({ ok: true, data: sampleAuth });
+    expect(r3).toEqual({ ok: true, data: sampleAuth });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -92,25 +92,28 @@ describe("server auth single-flight refresh & jwt expiry", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  test("returns null and cleans up inflight entry when backend returns 401", async () => {
-    const fetchMock = vi.fn(async () =>
-      new Response(
-        JSON.stringify({
-          isSuccess: false,
-          message: "Invalid refresh token",
-          data: null,
-          statusCode: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
+  test("marks invalidToken=true on 401 and invalidToken=false on transient 503", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            isSuccess: false,
+            message: "Invalid refresh token",
+            data: null,
+            statusCode: 401,
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        )
       )
-    );
+      .mockRejectedValueOnce(new Error("ECONNREFUSED"));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     const first = await refreshWithSingleFlight("rt-bad");
-    const second = await refreshWithSingleFlight("rt-bad");
+    const second = await refreshWithSingleFlight("rt-transient");
 
-    expect(first).toBeNull();
-    expect(second).toBeNull();
+    expect(first).toEqual({ ok: false, invalidToken: true });
+    expect(second).toEqual({ ok: false, invalidToken: false });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

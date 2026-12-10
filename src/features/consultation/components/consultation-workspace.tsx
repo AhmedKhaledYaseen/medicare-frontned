@@ -158,7 +158,31 @@ export function ConsultationWorkspace({
         </div>
 
         <div className="lg:col-span-2">
-          <MedicationsEditor appointmentId={appointmentId} />
+          {appointment.status === "InProgress" &&
+          appointment.queueStatus === "InConsultation" ? (
+            <MedicationsEditor appointmentId={appointmentId} />
+          ) : (
+            <Card className="border-amber-200 bg-amber-50/50">
+              <CardHeader>
+                <CardTitle className="text-lg text-amber-900">
+                  Consultation Not Active
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 text-sm text-amber-900">
+                <p>
+                  This appointment (currently{" "}
+                  <strong>{appointment.status}</strong>) must be called in from
+                  the live queue before completing the consultation.
+                </p>
+                <Link
+                  href="/doctor/queue"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Open Live Queue
+                </Link>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

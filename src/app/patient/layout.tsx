@@ -1,16 +1,16 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { readSessionFromCookies } from "@/lib/server/session";
+import { readSessionFromHeadersOrCookies } from "@/lib/server/session";
 
 export default async function PatientLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const user = readSessionFromCookies(cookieStore);
+  const [headerStore, cookieStore] = await Promise.all([headers(), cookies()]);
+  const user = readSessionFromHeadersOrCookies(headerStore, cookieStore);
 
   if (!user) {
     redirect("/login?next=/patient");

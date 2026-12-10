@@ -21,6 +21,15 @@ import {
 } from "../api";
 import { doctorProfileSchema, type DoctorProfileFormValues } from "../schemas";
 
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="text-xs text-red-600">
+      {message}
+    </p>
+  );
+}
+
 export function DoctorProfileForm() {
   const { data, isLoading, isError, error, refetch } = useDoctorProfile();
   const qrQuery = useDoctorQrCode();
@@ -88,15 +97,15 @@ export function DoctorProfileForm() {
       {
         fullName: values.fullName,
         phoneNumber: values.phoneNumber,
-        email: values.email || undefined,
+        email: values.email ?? "",
         specialization: values.specialization,
-        subSpecialty: values.subSpecialty?.trim() || undefined,
+        subSpecialty: values.subSpecialty?.trim() ?? "",
         yearsOfExperience: values.yearsOfExperience,
         consultationFee: values.consultationFee,
-        bio: values.bio?.trim() || undefined,
-        degree: values.degree?.trim() || undefined,
-        university: values.university?.trim() || undefined,
-        boardCertification: values.boardCertification?.trim() || undefined,
+        bio: values.bio?.trim() ?? "",
+        degree: values.degree?.trim() ?? "",
+        university: values.university?.trim() ?? "",
+        boardCertification: values.boardCertification?.trim() ?? "",
         languages,
         isAvailable: values.isAvailable,
         profileImageUrl: values.profileImageUrl?.trim() || undefined,
@@ -113,6 +122,7 @@ export function DoctorProfileForm() {
 
   const imageUrl = form.watch("profileImageUrl");
   const qrValue = qrQuery.data ?? data?.qrCodeKey ?? null;
+  const { errors } = form.formState;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -131,22 +141,49 @@ export function DoctorProfileForm() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="doc-name">Full name</Label>
-                <Input id="doc-name" {...form.register("fullName")} />
+                <Input
+                  id="doc-name"
+                  aria-invalid={Boolean(errors.fullName)}
+                  {...form.register("fullName")}
+                />
+                <FieldError message={errors.fullName?.message} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="doc-phone">Phone number</Label>
-                <Input id="doc-phone" {...form.register("phoneNumber")} />
+                <Input
+                  id="doc-phone"
+                  aria-invalid={Boolean(errors.phoneNumber)}
+                  {...form.register("phoneNumber")}
+                />
+                <FieldError message={errors.phoneNumber?.message} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="doc-email">Email</Label>
+                <Input
+                  id="doc-email"
+                  type="email"
+                  aria-invalid={Boolean(errors.email)}
+                  {...form.register("email")}
+                />
+                <FieldError message={errors.email?.message} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="doc-spec">Specialization</Label>
-                <Input id="doc-spec" {...form.register("specialization")} />
+                <Input
+                  id="doc-spec"
+                  aria-invalid={Boolean(errors.specialization)}
+                  {...form.register("specialization")}
+                />
+                <FieldError message={errors.specialization?.message} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="doc-subspec">Sub-specialty</Label>
                 <Input id="doc-subspec" {...form.register("subSpecialty")} />
+                <FieldError message={errors.subSpecialty?.message} />
               </div>
 
               <div className="space-y-1.5">
@@ -155,8 +192,10 @@ export function DoctorProfileForm() {
                   id="doc-exp"
                   type="number"
                   min={0}
+                  aria-invalid={Boolean(errors.yearsOfExperience)}
                   {...form.register("yearsOfExperience", { valueAsNumber: true })}
                 />
+                <FieldError message={errors.yearsOfExperience?.message} />
               </div>
 
               <div className="space-y-1.5">
@@ -165,18 +204,28 @@ export function DoctorProfileForm() {
                   id="doc-fee"
                   type="number"
                   min={0}
+                  aria-invalid={Boolean(errors.consultationFee)}
                   {...form.register("consultationFee", { valueAsNumber: true })}
                 />
+                <FieldError message={errors.consultationFee?.message} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="doc-degree">Degree</Label>
                 <Input id="doc-degree" {...form.register("degree")} />
+                <FieldError message={errors.degree?.message} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="doc-uni">University</Label>
                 <Input id="doc-uni" {...form.register("university")} />
+                <FieldError message={errors.university?.message} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="doc-board">Board Certification</Label>
+                <Input id="doc-board" {...form.register("boardCertification")} />
+                <FieldError message={errors.boardCertification?.message} />
               </div>
             </div>
 
@@ -191,7 +240,13 @@ export function DoctorProfileForm() {
 
             <div className="space-y-1.5">
               <Label htmlFor="doc-bio">Bio</Label>
-              <Textarea id="doc-bio" rows={3} {...form.register("bio")} />
+              <Textarea
+                id="doc-bio"
+                rows={3}
+                aria-invalid={Boolean(errors.bio)}
+                {...form.register("bio")}
+              />
+              <FieldError message={errors.bio?.message} />
             </div>
 
             <label className="flex items-center gap-2 text-sm text-slate-700">

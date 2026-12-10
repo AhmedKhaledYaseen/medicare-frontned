@@ -143,6 +143,33 @@ describe("BFF catch-all route /api/bff/[...path]", () => {
     expect(setCookies.some((c) => c.includes("mc_at=fresh-at"))).toBe(true);
   });
 
+  test("does NOT clear session cookies when refresh fails due to transient 503", async () => {
+    cookieMap.set("mc_at", "expired-at");
+    cookieMap.set("mc_rt", "rt-valid");
+
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const urlStr = String(url);
+      if (urlStr.endsWith("/api/auth/refresh-token")) {
+        return new Response(
+          JSON.stringify({ isSuccess: false, message: "Service unavailable", statusCode: 503 }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
+        JSON.stringify({ isSuccess: false, message: "Unauthorized", statusCode: 401 }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const req = new NextRequest("http://localhost:3000/api/bff/patient/profile");
+    const res = await GET(req, { params: Promise.resolve({ path: ["patient", "profile"] }) });
+
+    expect(res.status).toBe(401);
+    const setCookies = res.headers.getSetCookie?.() ?? [];
+    expect(setCookies.some((c) => c.includes("mc_rt=;"))).toBe(false);
+  });
+
   test("streams multipart/form-data uploads without forcing json content-type", async () => {
     cookieMap.set("mc_at", "access-123");
     const fetchMock = vi.fn(async () =>

@@ -157,3 +157,45 @@ export function applyCookieSpecs(
     response.cookies.set(spec.name, spec.value, spec.options);
   }
 }
+
+export interface HeaderReader {
+  get(name: string): string | null;
+}
+
+export function readSessionFromHeadersOrCookies(
+  headerStore: HeaderReader,
+  cookieStore: CookieReader
+): SessionUser | null {
+  const refreshedRaw = headerStore.get("x-mc-refreshed-user");
+  if (refreshedRaw) {
+    try {
+      const parsed = JSON.parse(refreshedRaw) as Partial<SessionUser>;
+      if (
+        typeof parsed.userId === "number" &&
+        typeof parsed.fullName === "string" &&
+        typeof parsed.role === "string"
+      ) {
+        return {
+          userId: parsed.userId,
+          fullName: parsed.fullName,
+          role: parsed.role,
+          profileId:
+            typeof parsed.profileId === "number" ? parsed.profileId : null,
+        };
+      }
+    } catch {
+      // Fall back to cookie store.
+    }
+  }
+  return readSessionFromCookies(cookieStore);
+}
+
+export function readAccessTokenFromHeadersOrCookies(
+  headerStore: HeaderReader,
+  cookieStore: CookieReader
+): string | undefined {
+  return (
+    headerStore.get("x-mc-refreshed-at") ??
+    cookieStore.get(COOKIE_ACCESS_TOKEN)?.value
+  );
+}

@@ -118,12 +118,19 @@ export function DoctorAppointmentsTable() {
                       History
                     </Link>
                   ) : null}
-                  {appt.status === "InProgress" || appt.status === "Confirmed" ? (
+                  {appt.status === "InProgress" ? (
                     <Link
                       href={`/doctor/consultation/${appt.id}`}
                       className={buttonVariants({ size: "sm" })}
                     >
                       Consultation
+                    </Link>
+                  ) : appt.status === "Confirmed" ? (
+                    <Link
+                      href="/doctor/queue"
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
+                    >
+                      Go to Queue
                     </Link>
                   ) : null}
                 </div>

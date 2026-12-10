@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   buildDoctorQueryString,
   type DoctorFilterParams,
@@ -6,7 +6,10 @@ import {
 import { DoctorSearchResults } from "@/features/doctors/components/doctor-search-results";
 import type { DoctorListItemDto, PaginationMeta } from "@/lib/api/types";
 import { backendFetch } from "@/lib/server/backend";
-import { COOKIE_ACCESS_TOKEN, readSessionFromCookies } from "@/lib/server/session";
+import {
+  readAccessTokenFromHeadersOrCookies,
+  readSessionFromHeadersOrCookies,
+} from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +41,9 @@ export default async function DoctorsDirectoryPage({
     pageSize: 12,
   };
 
-  const cookieStore = await cookies();
-  const user = readSessionFromCookies(cookieStore);
-  const token = cookieStore.get(COOKIE_ACCESS_TOKEN)?.value;
+  const [headerStore, cookieStore] = await Promise.all([headers(), cookies()]);
+  const user = readSessionFromHeadersOrCookies(headerStore, cookieStore);
+  const token = readAccessTokenFromHeadersOrCookies(headerStore, cookieStore);
 
   const qs = buildDoctorQueryString(filters);
   const [doctorsRes, specsRes] = await Promise.all([

@@ -66,15 +66,27 @@ export async function proxy(request: NextRequest) {
 
   let refreshedCookies: ReturnType<typeof buildSessionCookieSpecs> | null = null;
   let clearedCookies: ReturnType<typeof clearSessionCookieSpecs> | null = null;
+
   const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.delete("x-mc-refreshed-at");
+  forwardedHeaders.delete("x-mc-refreshed-user");
 
   if (refreshToken && (!accessToken || isTokenExpiringSoon(accessToken, 60))) {
-    const refreshed = await refreshWithSingleFlight(refreshToken);
-    if (refreshed) {
-      user = toSessionUser(refreshed);
-      refreshedCookies = buildSessionCookieSpecs(refreshed);
-      forwardedHeaders.set("x-mc-refreshed-at", refreshed.token);
-    } else {
+    const refreshRes = await refreshWithSingleFlight(refreshToken);
+    if (refreshRes.ok) {
+      user = toSessionUser(refreshRes.data);
+      refreshedCookies = buildSessionCookieSpecs(refreshRes.data);
+      forwardedHeaders.set("x-mc-refreshed-at", refreshRes.data.token);
+      forwardedHeaders.set("x-mc-refreshed-user", JSON.stringify(user));
+    } else if (refreshRes.invalidToken) {
+      user = null;
+      clearedCookies = clearSessionCookieSpecs();
+    }
+  } else if (
+    !refreshToken &&
+    (!accessToken || isTokenExpiringSoon(accessToken, 0))
+  ) {
+    if (user !== null) {
       user = null;
       clearedCookies = clearSessionCookieSpecs();
     }
@@ -101,5 +113,11 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/patient/:path*", "/doctor/:path*", "/api/bff/:path*"],
+  matcher: [
+    "/patient/:path*",
+    "/doctor/:path*",
+    "/doctors",
+    "/doctors/:path*",
+    "/api/bff/:path*",
+  ],
 };
