@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookingDialog } from "@/features/booking/components/booking-dialog";
 import type {
   DoctorProfileDto,
   DoctorScheduleDto,
@@ -146,7 +147,15 @@ export function DoctorProfileView({
 
                 {bookingAction ? (
                   bookingAction(selectedDate, selectedSlot)
-                ) : sessionUser?.role === "Patient" ? null : (
+                ) : sessionUser?.role === "Patient" ? (
+                  <BookingDialog
+                    doctorId={doctor.id}
+                    doctorName={doctor.fullName}
+                    consultationFee={doctor.consultationFee}
+                    selectedDate={selectedDate}
+                    selectedSlot={selectedSlot}
+                  />
+                ) : (
                   <Link
                     href={`/login?next=${encodeURIComponent(`/doctors/${doctor.id}`)}`}
                     className={cn(
