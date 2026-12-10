@@ -1,3 +1,4 @@
+import type { NextResponse } from "next/server";
 import type { AuthResponseDto, SessionUser } from "@/lib/api/types";
 
 export const COOKIE_ACCESS_TOKEN = "mc_at";
@@ -145,5 +146,14 @@ export function isTokenExpiringSoon(
     return payload.exp - nowSec <= withinSeconds;
   } catch {
     return true;
+  }
+}
+
+export function applyCookieSpecs(
+  response: NextResponse,
+  specs: CookieSpec[]
+): void {
+  for (const spec of specs) {
+    response.cookies.set(spec.name, spec.value, spec.options);
   }
 }
