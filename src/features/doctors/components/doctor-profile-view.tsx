@@ -185,7 +185,7 @@ export function DoctorProfileView({
                   {reviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="border-b border-slate-100 pb-4 last:border-none last:pb-0 space-y-1"
+                      className="space-y-1 not-last:border-b not-last:border-slate-100 not-last:pb-4"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-slate-900">
