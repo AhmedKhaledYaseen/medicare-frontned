@@ -41,7 +41,7 @@ test.describe("Medicare Secondary Flows (preserving seeded queue)", () => {
     // Cancel the newly created booking
     await page.getByRole("button", { name: /cancel appointment/i }).click();
     await page.getByLabel(/reason/i).fill("Schedule changed in E2E");
-    await page.getByRole("button", { name: /confirm cancellation/i }).click();
+    await page.getByRole("button", { name: /confirm cancel/i }).click();
     await expect(page.getByText(/cancelled/i).first()).toBeVisible();
   });
 

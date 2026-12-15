@@ -17,7 +17,9 @@ test.describe("Medicare Route Smoke & Guards", () => {
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
 
     await page.goto("/register");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /create account/i })
+    ).toBeVisible();
   });
 
   test("patient routes render and role guard redirects away from /doctor", async ({
