@@ -115,7 +115,7 @@ export function DoctorCard({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Badge variant="secondary" className="gap-1">
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-              {doctor.averageRating.toFixed(1)} ({doctor.totalReviews})
+              {(doctor.averageRating ?? 0).toFixed(1)} ({doctor.totalReviews ?? 0})
             </Badge>
             <Badge
               variant={doctor.isAvailable ? "outline" : "secondary"}
@@ -127,7 +127,7 @@ export function DoctorCard({
             >
               {doctor.isAvailable ? "Accepting bookings" : "Unavailable"}
             </Badge>
-            {doctor.distanceKm !== null ? (
+            {typeof doctor.distanceKm === "number" ? (
               <Badge variant="outline">
                 {doctor.distanceKm.toFixed(1)} km away
               </Badge>

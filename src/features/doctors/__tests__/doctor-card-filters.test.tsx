@@ -57,6 +57,23 @@ describe("DoctorCard & DoctorSearchResults review fixes", () => {
     ).toBeInTheDocument();
   });
 
+  test("DoctorCard renders safely when distanceKm is omitted (undefined)", () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const withoutDistance = {
+      ...sampleDoctor,
+      distanceKm: undefined as unknown as number | null,
+    };
+    render(
+      <QueryClientProvider client={client}>
+        <DoctorCard doctor={withoutDistance} />
+      </QueryClientProvider>
+    );
+    expect(screen.getByText("Dr. Karim Mansour")).toBeInTheDocument();
+    expect(screen.queryByText(/km away/i)).not.toBeInTheDocument();
+  });
+
   test("DoctorSearchResults resets DoctorFilters inputs when initialFilters prop clears", () => {
     const pagination = { totalCount: 1, page: 1, pageSize: 12, totalPages: 1 };
     const client = new QueryClient({

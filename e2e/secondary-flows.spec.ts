@@ -12,16 +12,14 @@ test.describe("Medicare Secondary Flows (preserving seeded queue)", () => {
     await page.goto("/patient/family");
     await expect(page.getByText("Youssef Mahmoud")).toBeVisible();
 
-    await page.getByLabel(/full name/i).fill("E2E Temp Dependent");
+    await page.getByLabel(/^name$/i).fill("E2E Temp Dependent");
     await page.getByLabel(/age/i).fill("12");
     await page.getByRole("button", { name: /add family member/i }).click();
     await expect(page.getByText("E2E Temp Dependent")).toBeVisible();
 
-    const tempCard = page
-      .locator("div", { hasText: "E2E Temp Dependent" })
-      .filter({ has: page.getByRole("button", { name: /remove|delete/i }) })
-      .last();
-    await tempCard.getByRole("button", { name: /remove|delete/i }).click();
+    await page
+      .getByRole("button", { name: "Remove E2E Temp Dependent" })
+      .click();
     await expect(page.getByText("E2E Temp Dependent")).toHaveCount(0);
 
     // 2. Book a slot with Dr. Salma El-Sayed (leaving Dr. Karim Mansour's seeded queue untouched) and cancel it
@@ -60,6 +58,6 @@ test.describe("Medicare Secondary Flows (preserving seeded queue)", () => {
     await expect(page.getByText("Hossam Nabil")).toBeVisible();
 
     await page.goto("/doctor/profile");
-    await expect(page.locator("svg").first()).toBeVisible();
+    await expect(page.locator("main svg").first()).toBeVisible();
   });
 });

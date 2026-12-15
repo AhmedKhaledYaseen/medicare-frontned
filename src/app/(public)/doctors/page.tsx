@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 import {
   buildDoctorQueryString,
   type DoctorFilterParams,
-} from "@/features/doctors/api";
+} from "@/features/doctors/query";
 import { DoctorSearchResults } from "@/features/doctors/components/doctor-search-results";
 import type { DoctorListItemDto, PaginationMeta } from "@/lib/api/types";
 import { backendFetch } from "@/lib/server/backend";
