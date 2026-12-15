@@ -65,5 +65,8 @@ export function useRescheduleAppointmentMutation(
       queryClient.invalidateQueries({ queryKey: doctorKeys.all });
       void doctorId;
     },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: doctorKeys.all });
+    },
   });
 }

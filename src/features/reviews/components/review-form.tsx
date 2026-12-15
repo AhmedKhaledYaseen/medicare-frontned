@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Star } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,7 +29,7 @@ export function ReviewForm({
     defaultValues: { rating: 5, comment: "" },
   });
 
-  const currentRating = form.watch("rating");
+  const currentRating = useWatch({ control: form.control, name: "rating" });
 
   if (submitted) {
     return (

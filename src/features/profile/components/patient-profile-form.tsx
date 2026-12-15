@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/feedback/page-states";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,8 @@ export function PatientProfileForm() {
       profileImageUrl: "",
     },
   });
+
+  const imageUrl = useWatch({ control: form.control, name: "profileImageUrl" });
 
   useEffect(() => {
     if (!data) return;
@@ -106,7 +108,6 @@ export function PatientProfileForm() {
     );
   }
 
-  const imageUrl = form.watch("profileImageUrl");
   const { errors } = form.formState;
 
   return (

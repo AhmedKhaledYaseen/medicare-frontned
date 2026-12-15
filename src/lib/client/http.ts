@@ -11,7 +11,9 @@ function redirectToLoginOn401() {
   if (typeof window !== "undefined") {
     const next = `${window.location.pathname}${window.location.search}`;
     if (!window.location.pathname.startsWith("/login")) {
-      window.location.assign(`/login?next=${encodeURIComponent(next)}`);
+      const loginUrl = new URL("/login", window.location.origin);
+      loginUrl.searchParams.set("next", next);
+      window.location.assign(loginUrl.toString());
     }
   }
 }
@@ -50,7 +52,9 @@ async function performRequest<T>(
   const effectiveStatus = json?.statusCode ?? response.status;
 
   if (effectiveStatus === 401 || response.status === 401) {
-    redirectToLoginOn401();
+    if (!path.startsWith("/api/session/")) {
+      redirectToLoginOn401();
+    }
     throw new ApiError(
       401,
       json?.message ?? "Please sign in to continue.",

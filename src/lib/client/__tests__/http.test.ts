@@ -97,4 +97,24 @@ describe("client http bffFetch", () => {
       totalPages: 3,
     });
   });
+
+  test("does not trigger window.location redirect on 401 from /api/session/ routes", async () => {
+    const assignMock = vi.fn();
+    Object.defineProperty(window, "location", {
+      value: { pathname: "/register", search: "", origin: "http://localhost:3000", assign: assignMock },
+      writable: true,
+    });
+
+    globalThis.fetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ isSuccess: false, message: "Invalid credentials", statusCode: 401 }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      )
+    ) as unknown as typeof fetch;
+
+    await expect(
+      bffFetch("/api/session/login", { method: "POST", body: "{}" })
+    ).rejects.toMatchObject({ status: 401 });
+    expect(assignMock).not.toHaveBeenCalled();
+  });
 });

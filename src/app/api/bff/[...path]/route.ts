@@ -90,6 +90,20 @@ async function handleBff(request: NextRequest, context: RouteContext) {
   }
 
   const { path } = await context.params;
+  if (
+    path.length === 0 ||
+    path.some((seg) => seg === "." || seg === ".." || seg.trim() === "")
+  ) {
+    return NextResponse.json(
+      {
+        isSuccess: false,
+        message: "Invalid API path",
+        data: null,
+        statusCode: 400,
+      },
+      { status: 400 }
+    );
+  }
   const { apiBaseUrl } = getServerEnv();
   const targetUrl = `${apiBaseUrl}/api/${path.join("/")}${request.nextUrl.search}`;
 

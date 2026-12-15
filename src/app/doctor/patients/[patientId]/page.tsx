@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { PatientHistoryView } from "@/features/consultation/components/patient-history-view";
+import { parsePositiveId } from "@/lib/format/ids";
 
 export default async function DoctorPatientHistoryPage({
   params,
@@ -7,8 +8,8 @@ export default async function DoctorPatientHistoryPage({
   params: Promise<{ patientId: string }>;
 }) {
   const { patientId } = await params;
-  const id = Number.parseInt(patientId, 10);
-  if (Number.isNaN(id)) notFound();
+  const id = parsePositiveId(patientId);
+  if (id === null) notFound();
 
   return <PatientHistoryView patientId={id} />;
 }

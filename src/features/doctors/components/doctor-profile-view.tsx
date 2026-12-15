@@ -154,6 +154,7 @@ export function DoctorProfileView({
                     consultationFee={doctor.consultationFee}
                     selectedDate={selectedDate}
                     selectedSlot={selectedSlot}
+                    onConflict={() => setSelectedSlot(null)}
                   />
                 ) : (
                   <Link

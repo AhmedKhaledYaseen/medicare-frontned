@@ -137,6 +137,7 @@ describe("BookingDialog", () => {
     const invalidateSpy = vi.spyOn(client, "invalidateQueries");
     const user = userEvent.setup();
 
+    const onConflict = vi.fn();
     renderWithClient(
       <BookingDialog
         doctorId={1}
@@ -144,6 +145,7 @@ describe("BookingDialog", () => {
         consultationFee={350}
         selectedDate="2026-12-10"
         selectedSlot="10:00:00"
+        onConflict={onConflict}
       />,
       client
     );
@@ -160,5 +162,6 @@ describe("BookingDialog", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: doctorKeys.availableSlots(1, "2026-12-10"),
     });
+    expect(onConflict).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/feedback/page-states";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,8 @@ export function DoctorProfileForm() {
       profileImageUrl: "",
     },
   });
+
+  const imageUrl = useWatch({ control: form.control, name: "profileImageUrl" });
 
   useEffect(() => {
     if (!data) return;
@@ -120,7 +122,6 @@ export function DoctorProfileForm() {
     );
   }
 
-  const imageUrl = form.watch("profileImageUrl");
   const qrValue = qrQuery.data ?? data?.qrCodeKey ?? null;
   const { errors } = form.formState;
 

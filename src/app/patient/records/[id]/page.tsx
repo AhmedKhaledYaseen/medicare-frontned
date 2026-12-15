@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RecordDetailView } from "@/features/records/components/record-detail";
+import { parsePositiveId } from "@/lib/format/ids";
 
 export default async function PatientRecordDetailPage({
   params,
@@ -7,8 +8,8 @@ export default async function PatientRecordDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const recordId = Number.parseInt(id, 10);
-  if (Number.isNaN(recordId)) notFound();
+  const recordId = parsePositiveId(id);
+  if (recordId === null) notFound();
 
   return <RecordDetailView id={recordId} />;
 }

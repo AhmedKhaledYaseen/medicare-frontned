@@ -62,7 +62,11 @@ export function sanitizeNextPath(
   const fallback = defaultHomeForRole(role);
   if (!raw) return fallback;
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\")
+  ) {
     return fallback;
   }
   const pathname = trimmed.split("?")[0];

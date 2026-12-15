@@ -294,6 +294,7 @@ export function LiveQueueBoard() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              disabled={callNext.isPending}
               onClick={executeCallNext}
               className="bg-teal-600 text-white hover:bg-teal-700"
             >

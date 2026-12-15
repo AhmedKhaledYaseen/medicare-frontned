@@ -258,4 +258,67 @@ describe("LiveQueueBoard", () => {
       );
     });
   });
+
+  test("disables Confirm & Call Next button while callNext mutation is pending", async () => {
+    let resolveCallNext!: (res: Response) => void;
+    const callNextPromise = new Promise<Response>((resolve) => {
+      resolveCallNext = resolve;
+    });
+
+    globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith("/api/bff/doctor/live-queue")) {
+        return new Response(
+          JSON.stringify({
+            isSuccess: true,
+            message: "ok",
+            data: [
+              makeAppt({
+                id: 301,
+                patientName: "In Progress",
+                status: "InProgress",
+                queueStatus: "InConsultation",
+                queueNumber: 1,
+              }),
+              makeAppt({
+                id: 302,
+                patientName: "Waiting Next",
+                status: "Confirmed",
+                queueStatus: "Waiting",
+                queueNumber: 2,
+              }),
+            ],
+            statusCode: 200,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (u.endsWith("/api/bff/appointment/queue/call-next") && init?.method === "POST") {
+        return callNextPromise;
+      }
+      return new Response(JSON.stringify({ isSuccess: true, data: [] }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const user = userEvent.setup();
+    renderWithQuery(<LiveQueueBoard />);
+
+    expect(await screen.findByText("In Progress")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /call next patient/i }));
+    const confirmBtn = await screen.findByRole("button", { name: /confirm & call next/i });
+    await user.click(confirmBtn);
+
+    expect(confirmBtn).toBeDisabled();
+
+    resolveCallNext(
+      new Response(
+        JSON.stringify({
+          isSuccess: true,
+          message: "Called",
+          data: makeAppt({ id: 302, status: "InProgress", queueStatus: "InConsultation" }),
+          statusCode: 200,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+  });
 });

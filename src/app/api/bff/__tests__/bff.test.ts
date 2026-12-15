@@ -196,4 +196,16 @@ describe("BFF catch-all route /api/bff/[...path]", () => {
     const hdrs = new Headers(calledInit.headers);
     expect(hdrs.get("content-type")).toContain("multipart/form-data");
   });
+
+  test("rejects traversal or empty path segments with 400", async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    for (const badPath of [[], [".."], ["doctor", "..", "admin"], ["doctor", "."], ["doctor", "  "]]) {
+      const req = new NextRequest("http://localhost:3000/api/bff/bad");
+      const res = await GET(req, { params: Promise.resolve({ path: badPath }) });
+      expect(res.status).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

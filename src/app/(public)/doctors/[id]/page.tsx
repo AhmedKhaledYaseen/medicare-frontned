@@ -8,6 +8,7 @@ import type {
   DoctorScheduleDto,
   ReviewDto,
 } from "@/lib/api/types";
+import { parsePositiveId } from "@/lib/format/ids";
 import { backendFetch } from "@/lib/server/backend";
 import { readSessionFromCookies } from "@/lib/server/session";
 
@@ -19,8 +20,8 @@ export default async function DoctorDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const doctorId = Number.parseInt(id, 10);
-  if (Number.isNaN(doctorId)) notFound();
+  const doctorId = parsePositiveId(id);
+  if (doctorId === null) notFound();
 
   const cookieStore = await cookies();
   const sessionUser = readSessionFromCookies(cookieStore);

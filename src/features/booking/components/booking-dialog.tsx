@@ -29,12 +29,14 @@ export function BookingDialog({
   consultationFee,
   selectedDate,
   selectedSlot,
+  onConflict,
 }: {
   doctorId: number;
   doctorName: string;
   consultationFee: number;
   selectedDate: string;
   selectedSlot: string | null;
+  onConflict?: () => void;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -72,6 +74,9 @@ export function BookingDialog({
           router.push(`/patient/appointments/${created.id}`);
         },
         onError: (err) => {
+          if (isApiError(err) && err.status === 409) {
+            onConflict?.();
+          }
           setServerError(
             isApiError(err) ? err.message : "Could not book appointment."
           );

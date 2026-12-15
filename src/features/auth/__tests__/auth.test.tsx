@@ -35,6 +35,7 @@ describe("auth schemas, login form, and demo buttons", () => {
 
   test("sanitizeNextPath rejects external or protocol-relative URLs and cross-role paths", () => {
     expect(sanitizeNextPath("//evil.com", "Patient")).toBe("/patient");
+    expect(sanitizeNextPath("/\\evil.com", "Patient")).toBe("/patient");
     expect(sanitizeNextPath("https://evil.com/steal", "Patient")).toBe("/patient");
     expect(sanitizeNextPath("/doctor/queue", "Patient")).toBe("/patient");
     expect(sanitizeNextPath("/patient/records", "Doctor")).toBe("/doctor");
