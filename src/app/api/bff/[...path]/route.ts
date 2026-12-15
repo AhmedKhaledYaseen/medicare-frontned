@@ -92,7 +92,13 @@ async function handleBff(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
   if (
     path.length === 0 ||
-    path.some((seg) => seg === "." || seg === ".." || seg.trim() === "")
+    path.some(
+      (seg) =>
+        seg === "." ||
+        seg === ".." ||
+        seg.trim() === "" ||
+        /[/\\?#]/.test(seg)
+    )
   ) {
     return NextResponse.json(
       {
@@ -105,7 +111,8 @@ async function handleBff(request: NextRequest, context: RouteContext) {
     );
   }
   const { apiBaseUrl } = getServerEnv();
-  const targetUrl = `${apiBaseUrl}/api/${path.join("/")}${request.nextUrl.search}`;
+  const safePath = path.map((seg) => encodeURIComponent(seg)).join("/");
+  const targetUrl = `${apiBaseUrl}/api/${safePath}${request.nextUrl.search}`;
 
   const cookieStore = await cookies();
   const accessToken =

@@ -201,7 +201,17 @@ describe("BFF catch-all route /api/bff/[...path]", () => {
     const fetchMock = vi.fn();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    for (const badPath of [[], [".."], ["doctor", "..", "admin"], ["doctor", "."], ["doctor", "  "]]) {
+    for (const badPath of [
+      [],
+      [".."],
+      ["doctor", "..", "admin"],
+      ["doctor", "."],
+      ["doctor", "  "],
+      ["doctor", "foo/../admin"],
+      ["doctor", "a\\b"],
+      ["doctor", "1?admin=true"],
+      ["doctor", "1#frag"],
+    ]) {
       const req = new NextRequest("http://localhost:3000/api/bff/bad");
       const res = await GET(req, { params: Promise.resolve({ path: badPath }) });
       expect(res.status).toBe(400);

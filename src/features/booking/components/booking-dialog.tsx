@@ -163,7 +163,7 @@ export function BookingDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={createMutation.isPending}
+                disabled={createMutation.isPending || !selectedSlot}
                 className="bg-teal-600 text-white hover:bg-teal-700"
               >
                 {createMutation.isPending ? "Booking..." : "Confirm Booking"}
